@@ -14,7 +14,7 @@ const links = [
   ['/hr/attendance', 'Attendance', FiClock],
   ['/hr/customers', 'Customers', FiUsers],
   ['/hr/employees', 'Employees', FiUsers],
-  ['/hr/invoices', 'Invoices', FiDollarSign],
+  ['/hr/invoices', 'Billing & Payments', FiDollarSign],
   ['/hr/leads', 'Leads', FiTarget],
   ['/hr/leaves', 'Leaves', FiCalendar],
   ['/hr/notifications', 'Notifications', FiBell],

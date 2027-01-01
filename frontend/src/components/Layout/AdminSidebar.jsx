@@ -38,7 +38,7 @@ const AdminSidebar = ({ isOpen, toggleSidebar }) => {
           <FiFileText className="nav-icon" /> <span>Quotations</span>
         </NavLink>
         <NavLink to="/admin/invoices" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}>
-          <FiDollarSign className="nav-icon" /> <span>Invoices</span>
+          <FiDollarSign className="nav-icon" /> <span>Billing &amp; Payments</span>
         </NavLink>
         <NavLink to="/admin/tasks" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}>
           <FiCheckSquare className="nav-icon" /> <span>Tasks</span>

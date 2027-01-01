@@ -23,7 +23,7 @@ import CreateQuotation from "./pages/Admin/Quotations/CreateQuotation";
 import QuotationView from "./pages/Admin/Quotations/QuotationView";
 import EditQuotation from "./pages/Admin/Quotations/EditQuotation";
 
-import InvoiceList from "./pages/Admin/Invoices/InvoiceList";
+import { BillingList, CreateBillingDocument, BillingDocumentView } from "./pages/Billing/Billing";
 import CreateInvoice from "./pages/Admin/Invoices/CreateInvoice";
 import InvoiceView from "./pages/Admin/Invoices/InvoiceView";
 
@@ -44,7 +44,6 @@ import HRQuotationList from "./pages/HR/Quotations/QuotationList";
 import HRQuotationView from "./pages/HR/Quotations/QuotationView";
 import HREditQuotation from "./pages/HR/Quotations/EditQuotation";
 
-import HRInvoiceList from "./pages/HR/Invoices/InvoiceList";
 import HRCreateInvoice from "./pages/HR/Invoices/CreateInvoice";
 import HRInvoiceView from "./pages/HR/Invoices/InvoiceView";
 
@@ -133,13 +132,16 @@ function App() {
           {/* ADMIN INVOICES */}
           <Route
             path="/admin/invoices"
-            element={<AdminLayout><InvoiceList /></AdminLayout>}
+            element={<AdminLayout><BillingList /></AdminLayout>}
           />
 
           <Route
             path="/admin/invoices/create"
             element={<AdminLayout><CreateInvoice /></AdminLayout>}
           />
+
+          <Route path="/admin/invoices/documents/create/:type" element={<AdminLayout><CreateBillingDocument /></AdminLayout>} />
+          <Route path="/admin/invoices/documents/:id" element={<AdminLayout><BillingDocumentView /></AdminLayout>} />
 
           <Route
             path="/admin/invoices/:id"
@@ -246,13 +248,16 @@ function App() {
           {/* HR INVOICES */}
           <Route
             path="/hr/invoices"
-            element={<HRLayout><HRInvoiceList /></HRLayout>}
+            element={<HRLayout><BillingList /></HRLayout>}
           />
 
           <Route
             path="/hr/invoices/create"
             element={<HRLayout><HRCreateInvoice /></HRLayout>}
           />
+
+          <Route path="/hr/invoices/documents/create/:type" element={<HRLayout><CreateBillingDocument /></HRLayout>} />
+          <Route path="/hr/invoices/documents/:id" element={<HRLayout><BillingDocumentView /></HRLayout>} />
 
           <Route
             path="/hr/invoices/:id"

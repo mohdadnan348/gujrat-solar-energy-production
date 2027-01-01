@@ -1,0 +1,11 @@
+const router = require('express').Router();
+const { protect } = require('../middlewares/authMiddleware');
+const { authorize } = require('../middlewares/roleMiddleware');
+const controller = require('../controllers/billingDocumentController');
+router.use(protect, authorize('Admin', 'HR'));
+router.get('/', controller.list);
+router.post('/', controller.create);
+router.get('/:id', controller.get);
+router.get('/:id/pdf', controller.download);
+router.put('/:id/status', controller.status);
+module.exports = router;

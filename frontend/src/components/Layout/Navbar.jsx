@@ -18,7 +18,7 @@ const Navbar = ({ toggleSidebar, userRole }) => {
   const role = user?.role || userRole || 'Employee';
   const routeLabel = (() => {
     const segment = location.pathname.split('/').filter(Boolean)[1] || 'dashboard';
-    const labels = { dashboard: 'Dashboard', leads: 'Leads', customers: 'Customers', quotations: 'Quotations', invoices: 'Invoices', tasks: 'Tasks', employees: 'Employees', attendance: 'Attendance', payroll: 'Payroll', leaves: 'Leaves', notifications: 'Notifications', reports: 'Reports', settings: 'Settings' };
+    const labels = { dashboard: 'Dashboard', leads: 'Leads', customers: 'Customers', quotations: 'Quotations', invoices: 'Billing & Payments', tasks: 'Tasks', employees: 'Employees', attendance: 'Attendance', payroll: 'Payroll', leaves: 'Leaves', notifications: 'Notifications', reports: 'Reports', settings: 'Settings' };
     return labels[segment] || 'Dashboard';
   })();
 

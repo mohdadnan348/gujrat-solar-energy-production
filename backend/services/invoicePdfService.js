@@ -169,7 +169,7 @@ const buildInvoiceHtml = (invoice, fullMaterialList = false) => {
 };
 
 
-const generateInvoicePdf = async (invoice, options = {}) => {
+const renderHtmlPdf = async (html) => {
   const browser = await puppeteer.launch({
     headless: true,
     args: [
@@ -190,7 +190,6 @@ const generateInvoicePdf = async (invoice, options = {}) => {
     });
 
     // Avoid networkidle0 timeout
-    const html = buildInvoiceHtml(invoice, options.fullMaterialList === true);
 
     await page.setContent(html, {
       waitUntil: 'domcontentloaded',
@@ -240,7 +239,8 @@ const generateInvoicePdf = async (invoice, options = {}) => {
   }
 };
 
-module.exports = { generateInvoicePdf };
+const generateInvoicePdf = (invoice, options = {}) => renderHtmlPdf(buildInvoiceHtml(invoice, options.fullMaterialList === true));
+module.exports = { generateInvoicePdf, renderHtmlPdf, COMPANY, escapeHtml, money, imageData };
 
 
 

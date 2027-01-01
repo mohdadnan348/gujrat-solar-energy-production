@@ -1,6 +1,7 @@
 const Lead = require('../models/Lead');
 const Quotation = require('../models/Quotation');
 const Invoice = require('../models/Invoice');
+const BillingDocument = require('../models/BillingDocument');
 const User = require('../models/User');
 const ApiResponse = require('../utils/apiResponse');
 const catchAsync = require('../utils/catchAsync');
@@ -34,6 +35,7 @@ const getAdminStats = catchAsync(async (req, res) => {
     totalEmployees,
     totalHR,
     revenueRows,
+    generalRevenueRows,
     currentMonthLeads,
     previousMonthLeads,
     currentMonthQuotations,
@@ -41,6 +43,7 @@ const getAdminStats = catchAsync(async (req, res) => {
     recentLeads,
     recentQuotations,
     recentInvoices,
+    recentBillingDocuments,
     recentTeamMembers,
   ] = await Promise.all([
     Lead.countDocuments(),
@@ -56,6 +59,10 @@ const getAdminStats = catchAsync(async (req, res) => {
       { $match: { status: 'Sent' } },
       { $group: { _id: null, total: { $sum: { $ifNull: ['$grandTotal', 0] } } } },
     ]),
+    BillingDocument.aggregate([
+      { $match: { type: 'GENERAL_INVOICE', status: 'Sent' } },
+      { $group: { _id: null, total: { $sum: '$grandTotal' } } },
+    ]),
     Lead.countDocuments({ createdAt: { $gte: thisMonthStart } }),
     Lead.countDocuments({ createdAt: { $gte: previousMonthStart, $lt: thisMonthStart } }),
     Quotation.countDocuments({ createdAt: { $gte: thisMonthStart } }),
@@ -66,6 +73,8 @@ const getAdminStats = catchAsync(async (req, res) => {
       .populate('customer', 'name').populate('createdBy', 'name'),
     Invoice.find().sort({ createdAt: -1 }).limit(5)
       .populate('customer', 'name').populate('createdBy', 'name'),
+    BillingDocument.find({ type: 'GENERAL_INVOICE' }).sort({ createdAt: -1 }).limit(5)
+      .populate('createdBy', 'name'),
     User.find({ role: { $in: ['HR', 'Employee'] } }).sort({ createdAt: -1 }).limit(5)
       .select('name role createdAt'),
   ]);
@@ -85,6 +94,11 @@ const getAdminStats = catchAsync(async (req, res) => {
       invoice, 'invoice',
       `Invoice ${invoice.invoiceNo || ''} created for ${invoice.customer?.name || 'Unknown customer'}`.trim(),
       invoice.createdBy?.name || 'System',
+    )),
+    ...recentBillingDocuments.map((doc) => formatActivity(
+      doc, 'invoice',
+      `General invoice ${doc.documentNo} created for ${doc.partyName}`,
+      doc.createdBy?.name || 'System',
     )),
     ...recentTeamMembers.map((member) => formatActivity(
       member,
@@ -112,9 +126,9 @@ const getAdminStats = catchAsync(async (req, res) => {
     totalEmployees,
     totalHR,
     // Sent invoice value (not collected/paid revenue).
-    totalSentRevenue: Number(revenueRows[0]?.total || 0),
+    totalSentRevenue: Number(revenueRows[0]?.total || 0) + Number(generalRevenueRows[0]?.total || 0),
     // Backward-compatible alias for older dashboard consumers.
-    totalRevenue: Number(revenueRows[0]?.total || 0),
+    totalRevenue: Number(revenueRows[0]?.total || 0) + Number(generalRevenueRows[0]?.total || 0),
     monthly: {
       leads: {
         current: currentMonthLeads,
@@ -150,7 +164,7 @@ const getHRStats = catchAsync(async (req, res) => {
   const hrCustomerIds = hrCustomers.map((customer) => customer._id);
 
   const [totalEmployees, totalLeads, totalCustomers, totalQuotations,
-    totalInvoices, totalTasks, pendingTasks, pendingLeaves,
+    solarInvoiceCount, generalInvoiceCount, totalTasks, pendingTasks, pendingLeaves,
     attendanceToday, recentLeads] = await Promise.all([
     User.countDocuments({ role: 'Employee', $or: [{ reportingTo: ownerHR }, { createdBy: ownerHR }] }),
     Lead.countDocuments({ ownerHR }),
@@ -159,6 +173,7 @@ const getHRStats = catchAsync(async (req, res) => {
     Quotation.countDocuments({ $or: [{ ownerHR }, { createdBy: ownerHR }] }),
     // HR invoice list is scoped to invoices belonging to HR-owned customers.
     Invoice.countDocuments({ customer: { $in: hrCustomerIds } }),
+    BillingDocument.countDocuments({ type: 'GENERAL_INVOICE', createdBy: ownerHR }),
     Task.countDocuments({ ownerHR }),
     Task.countDocuments({ ownerHR, status: { $ne: 'Completed' } }),
     Leave.countDocuments({ ownerHR, status: 'Pending' }),
@@ -174,7 +189,7 @@ const getHRStats = catchAsync(async (req, res) => {
   ]);
 
   return res.status(200).json(new ApiResponse(200, {
-    totalEmployees, totalLeads, totalCustomers, totalQuotations, totalInvoices,
+    totalEmployees, totalLeads, totalCustomers, totalQuotations, totalInvoices: solarInvoiceCount + generalInvoiceCount,
     totalTasks, pendingTasks, pendingLeaves, attendanceToday, recentLeads,
     generatedAt: new Date().toISOString(),
   }, 'HR dashboard stats fetched successfully'));

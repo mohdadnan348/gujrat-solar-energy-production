@@ -10,7 +10,7 @@ const round2 = (value) =>
 
 const generateInvoiceNo = async () => {
   // Find the highest existing INV numeric suffix, not the most recently created record.
-  const invoices = await Invoice.find({ invoiceNo: /^INV-\\d+$/ }).select("invoiceNo").lean();
+  const invoices = await Invoice.find({ invoiceNo: /^INV-\d+$/ }).select("invoiceNo").lean();
   const highest = invoices.reduce((max, item) => {
     const value = Number(String(item.invoiceNo).split("-")[1]) || 0;
     return Math.max(max, value);
@@ -150,6 +150,9 @@ const createInvoice = catchAsync(async (req, res) => {
       .json(new ApiResponse(404, null, "Customer not found"));
 
   let quotation = null;
+  if (req.user.role === "HR" && String(customer.ownerHR || '') !== String(req.user._id))
+    return res.status(403).json(new ApiResponse(403, null, "You can create invoices only for your team's customers"));
+
   if (quotationId) {
     quotation = await Quotation.findById(quotationId);
     if (!quotation)
@@ -297,6 +300,9 @@ const updateInvoice = catchAsync(async (req, res) => {
     return res
       .status(404)
       .json(new ApiResponse(404, null, "Invoice not found"));
+
+  if (req.user.role === "HR" && !(await isInvoiceOwnedByHR(invoice, req.user._id)))
+    return res.status(403).json(new ApiResponse(403, null, "You can edit only your team's invoices"));
 
   if (invoice.status !== "Draft")
     return res

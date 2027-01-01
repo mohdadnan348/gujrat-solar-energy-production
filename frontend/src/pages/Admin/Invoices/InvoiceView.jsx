@@ -200,10 +200,12 @@ const InvoiceView = () => {
           type="button"
           onClick={() => navigate('/admin/invoices')}
         >
-          <FiArrowLeft /> Back to Invoices
+          <FiArrowLeft /> Back to Billing & Payments
         </button>
 
         <div className="actions">
+          {invoice.status !== 'Cancelled' && <Button variant="secondary" onClick={() => navigate('/admin/invoices/documents/create/PAYMENT_RECEIPT', { state: { partyName: customer.name || '', partyPhone: customer.mobile || customer.phone || '', partyAddress: customer.address || '', invoiceReference: invoice.invoiceNo || '', purpose: 'Payment against invoice ' + (invoice.invoiceNo || '') } })}>Create Payment Receipt</Button>}
+
           <Button
             variant="primary"
             icon={<FiDownload />}
